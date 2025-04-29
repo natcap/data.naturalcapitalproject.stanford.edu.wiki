@@ -27,6 +27,7 @@ It's helpful to retrieve the configuration from the prior VM if possible.  Copy 
 1. The CKAN NGINX configuration, located at `/etc/nginx/sites-available/ckan`.  Once this file is copied, symlink it into `/etc/nginx/sites-enabled`
 2. The CKAN `.env` configuration file, located at `/opt/ckan-catalog/data.naturalcapitalproject.stanford.edu/.env`
 3. The Docker volume containing the postgres data, `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_pg_data`
+4. The Docker volume containing the CKAN data (needed for metadata files), `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_ckan_data`
 
 Once these are all in the right place, let's build the docker cluster:
 
