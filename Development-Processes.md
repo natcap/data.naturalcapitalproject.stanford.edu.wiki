@@ -4,14 +4,17 @@
 
 **Prerequisite**: You must have docker compose installed and configured on your machine.
 
-The configuration for the development version of the CKAN cluster is contained in `docker-compose.dev.yml`. This includes configuration to enable [Compose Watch](https://docs.docker.com/compose/how-tos/file-watch/) on the `ckan` service. When changes are made to local files within the `src` directory, these will automatically be copied into the `ckan` container. 
+**`make` target:** `make ckan-dev`
 
-`docker-compose.dev.yml` builds the `ckan` container from a different Dockerfile than we use in production. `ckan/Dockerfile.dev` contains a couple of extra steps to enable development and debug mode:
+The configuration for the development version of the CKAN cluster is contained in `docker-compose.dev.yml`. This includes configuration to enable [Compose Watch](https://docs.docker.com/compose/how-tos/file-watch/) on the `ckan` service. When changes are made to local files within the `src` directory, these will automatically be copied into the `ckan` container. `docker-compose.dev.yml` also takes advantage of compose's [environment variable precedence rules](https://docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/) to set `CKANEXT__MAPPREVIEW__CLIPPING_SERVICE_URL=http://localhost:8000`, so you don't need to manually change this value in `.env`.
+
+Additionally, `docker-compose.dev.yml` builds the `ckan` container from a different Dockerfile than we use in production. `ckan/Dockerfile.dev` contains a couple of extra steps to enable development and debug mode:
 - Sets `debug=true` in `ckan.ini` (which enables auto-reload of templates / js / css on file change; see the docs [here](https://docs.ckan.org/en/latest/maintaining/configuration.html#debug))
 - Installs CKAN's dev requirements (`ckan/dev-requirements.txt`)
 
-To build the cluster: `docker compose -f docker-compose.dev.yml build`
-To launch the cluster: `docker compose -f docker-compose.dev.yml up --watch`
+You can use `make ckan-dev` to build and run the compose cluster with a single command. If you instead want to do this manually, use the following commands:
+- To build the cluster: `docker compose -f docker-compose.dev.yml build`
+- To launch the cluster: `docker compose -f docker-compose.dev.yml up --watch`
 
 If you need to rebuild a single container, you often don't need to kill the whole cluster. You can instead leave it running and re-build / re-launch just the relevant service, e.g.:
 - `docker compose -f docker-compose.dev.yml build ckan`
@@ -25,13 +28,10 @@ If you need to rebuild a single container, you often don't need to kill the whol
 
 **Prerequisite:** You must have gone through the google auth process in order to run the clipping service locally, as it requires a GCS connection.
 
-- Set `CKANEXT__MAPPREVIEW__CLIPPING_SERVICE_URL="http://localhost:8000"` in `.env`
-- Build and run the CKAN docker compose cluster
-- In `clipping-service/app/app.py`, uncomment `https://localhost:*` in the CORS headers (this will be set automatically in a future update!) 
-- From within `clipping-service/app/`:
-  - Create a new environment and install the clipping service dependencies from `requirements.txt`, e.g.:
-      - `mamba create -n clip -y -c conda-forge python=3.12`
-      - `mamba env update -n clip --file requirements.txt`
-  - Activate the environment: `mamba activate clip`
-  - Spin up the clipping service: `python -m gunicorn app:app --reload`
+**`make` targets:** `make env-clip` and `make clipping-service`
+
+- Build and run the development CKAN docker compose cluster (`docker-compose.dev.yml` sets `CKANEXT__MAPPREVIEW__CLIPPING_SERVICE_URL=http://localhost:8000`)
+- Run `make env-clip` to create a new environment and install the clipping service dependencies (note: you can skip rebuilding the environment if no changes to dependencies are needed since the last build)
+- Activate the environment: `mamba activate env-clip`
+- Launch the service: `make clipping-service`
 - The clipping service should now be accessible at `http://127.0.0.1:8000` and should automatically reload when code changes are detected. To test that it's live, you can visit `http://localhost:8000/hello` and should see "Hello, World!"
