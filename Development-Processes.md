@@ -2,7 +2,7 @@
 
 ## Steps for running a local CKAN docker compose cluster:
 
-**Prerequisite**: You must have docker compose installed and configured on your machine.
+**Prerequisite**: You must have docker compose installed and configured on your machine. Docker must be running before building the ckan container.
 
 **`make` target:** `make ckan-dev`
 
@@ -35,3 +35,13 @@ If you need to rebuild a single container, you often don't need to kill the whol
 - Activate the environment: `mamba activate env-clip`
 - Launch the service: `make clipping-service`
 - The clipping service should now be accessible at `http://127.0.0.1:8000` and should automatically reload when code changes are detected. To test that it's live, you can visit `http://localhost:8000/hello` and should see "Hello, World!"
+
+## Adding data to CKAN
+
+**Prerequisite:** Data are stored in the `natcap-data-cache` Google Cloud Storage bucket and metadata has been created for the dataset using Geometamaker. If the dataset is a shapefile or other multi-part file, the metadata YAML should describe the zip archive containing the dataset.
+
+To add data to a local CKAN cluster, run:
+
+`python create-or-update-dataset.py <gmm-metadata.yml> --dev`
+
+**Note:** `create-or-update-dataset.py` has several dependencies, which are listed at the top of the file. It is recommended to install them within a conda/mamba environment and then run the script with this environment activated.
