@@ -23,6 +23,15 @@ If you need to rebuild a single container, you often don't need to kill the whol
 **Caveats:**
 - Changes to `.env` will require rebuilding the cluster in order to apply properly
 - Changes to `src/ckanext-natcap/ckanext/natcap/plugin.py` do require rebuilding the `ckan` container
+    - You can automate rebuilding `ckan` upon changes to a local python file in `docker-compose.dev.yml` by adding the following block in `services > ckan > develop > watch`. An example of this is commented out in `docker-compose.dev.yml`. 
+
+```
+- action: rebuild
+  path: path/to/script[s]
+```
+
+_Note: Rebuilding `ckan` is not instantaneous and it therefore may not be desirable to rebuild every time a developer makes changes to a file. This can instead be added at the developer's discretion._
+
 
 ## Steps for running a local `clipping-service` instance:
 
