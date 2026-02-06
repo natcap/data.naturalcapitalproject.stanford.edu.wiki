@@ -4,12 +4,22 @@ Eventually we'll have some automation around this, but for now just be sure to f
 
 ## Software installation
 
-The software stack needed for this VM is pretty simple:
+The software stack needed for this VM is pretty simple: just `docker`, `git`, and `nginx`, which can all be installed like so:
 
-1. Docker (IMPORTANT: use the docker.com version, not the one in the apt repos: https://docs.docker.com/engine/install/)
-2. `nginx`, for the reverse-proxy (`apt install nginx`)
-3. Certbot, for a LetsEncrypt certificate: https://certbot.eff.org/instructions?ws=nginx&os=snap.  Run the configuration for the domain `data.naturalcapitalproject.stanford.edu`.
-4. `git`, to clone the repository with most of the site's work in it (`apt install git`)
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo apt-get update && sudo apt-get install nginx git unzip
+
+# The GCP ops monitor is also helpful and not always available from the GCP cloud shell
+curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
+sudo bash add-google-cloud-ops-agent-repo.sh --also-install
+
+# letsencrypt also appears to be needed?  Work In Progress
+# sudo apt install snapd
+# sudo snap install snapd  # to upgrade to latest snapd
+# sudo apt-get remove certbot  # to uninstall any installed certbot
+# sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
+```
 
 Once everything is installed, be sure to clone the repository to its expected location:
 
@@ -19,15 +29,22 @@ $ sudo git clone https://github.com/natcap/data.naturalcapitalproject.stanford.e
     /opt/ckan-catalog/data.naturalcapitalproject.stanford.edu
 ```
 
+`nginx` configuration can be installed with the command below (use `make fetch-nginx-config` in the repo if you need to update it):
+
+```bash
+cd /opt/ckan-catalog/data.naturalcapitalproject.stanford.edu/host-nginx
+sudo ./install.sh
+```
+
 
 ## Software configuration
 
 It's helpful to retrieve the configuration from the prior VM if possible.  Copy these over from the old VM to the new one.   The data needed, specifically are:
 
-1. The CKAN NGINX configuration, located at `/etc/nginx/sites-available/ckan`.  Once this file is copied, symlink it into `/etc/nginx/sites-enabled`
-2. The CKAN `.env` configuration file, located at `/opt/ckan-catalog/data.naturalcapitalproject.stanford.edu/.env`
-3. The Docker volume containing the postgres data, `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_pg_data`
-4. The Docker volume containing the CKAN data (needed for metadata files), `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_ckan_data`
+1. The CKAN `.env` configuration file, located at `/opt/ckan-catalog/data.naturalcapitalproject.stanford.edu/.env`
+2. The Docker volume containing the postgres data, `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_pg_data`
+   * NOTE: zip up the volume for faster and easier transmission of database files.
+3. The Docker volume containing the CKAN data (needed for metadata files), `/var/lib/docker/volumes/datanaturalcapitalprojectstanfordedu_ckan_data`
 
 Once these are all in the right place, let's build the docker cluster:
 
