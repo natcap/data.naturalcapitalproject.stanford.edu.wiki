@@ -2,6 +2,10 @@
 
 Eventually we'll have some automation around this, but for now just be sure to follow the steps below to make sure the new server has all of the required software.
 
+## VM Configuration
+
+Use a decent-sized VM, ~100GB disk with multiple CPUs.  Don't worry about installing the ops agent, as we'll install it here.
+
 ## Software installation
 
 The software stack needed for this VM is pretty simple: just `docker`, `git`, and `nginx`, which can all be installed like so:
@@ -14,11 +18,12 @@ sudo apt-get update && sudo apt-get install nginx git unzip
 curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
 sudo bash add-google-cloud-ops-agent-repo.sh --also-install
 
-# letsencrypt also appears to be needed?  Work In Progress
-# sudo apt install snapd
-# sudo snap install snapd  # to upgrade to latest snapd
-# sudo apt-get remove certbot  # to uninstall any installed certbot
-# sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
+# Software for setting up a certificate
+sudo apt install snapd
+sudo snap install snapd  # to upgrade to latest snapd
+sudo apt-get remove certbot  # to uninstall any installed certbot
+sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
+sudo certbox --nginx
 ```
 
 Once everything is installed, be sure to clone the repository to its expected location:
@@ -70,3 +75,21 @@ Assuming all the datasets are listed there, the issue is likely that `solr` just
 $ sudo docker compose exec ckan bash
 # ckan search-index rebuild
 ```
+
+## DNS Configuration
+
+Our setup requires that we have a functioning SSL certificate on the host, as the LB expects to communicate over HTTPS with the backend.  To do this, follow these steps:
+
+1. In the NatCap Servers project, add a subdomain for the new vm.  You'll see some in there with the `dh*` prefix as an example.  This should be an A record pointing to the VM's public IP address.
+2. On the new VM, run `sudo certbot --nginx` and select the domain you just created.
+3. On the new VM, test certificate renewal with `sudo certbot renew --dry-run`
+
+## Test the VM
+
+In your browser, navigate to `https://<new vm external IP>` and/or the new DNS name created for the VM.  We just want to make sure that SSL is working, so you can ignore any "unsafe" warnings from the certificate not matching the name used.  If all is working properly, you should see the CKAN site.
+
+
+## Add to the Load Balancer
+Once all of the above is working as expecting, add the VM to the Network Endpoint Group and delete the old vm from the endpoint group.  Verify that you can still access CKAN through the browser.
+
+Shut down the old VM.  Retain it for a few weeks just in case.
