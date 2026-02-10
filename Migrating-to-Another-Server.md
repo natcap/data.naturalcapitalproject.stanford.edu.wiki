@@ -93,3 +93,9 @@ In your browser, navigate to `https://<new vm external IP>` and/or the new DNS n
 Once all of the above is working as expecting, add the VM to the Network Endpoint Group and delete the old vm from the endpoint group.  Verify that you can still access CKAN through the browser.
 
 Shut down the old VM.  Retain it for a few weeks just in case.
+
+## Clean up SSL config
+Since this VM only needs to be accessible from behind the load balancer, we can go ahead and delete evidence of the machine's public presence.  The letsencrypt certificate need not actually be able to be renewed; the LB doesn't validate the certificate, it seems.
+
+1. Edit the VM to remove the public IP address (set to `None`)
+2. Delete the new DNS record created for the VM, since it's no longer needed
