@@ -84,6 +84,10 @@ Our setup requires that we have a functioning SSL certificate on the host, as th
 2. On the new VM, run `sudo certbot --nginx` and select the domain you just created.
 3. On the new VM, test certificate renewal with `sudo certbot renew --dry-run`
 
+## Backups and DR
+
+Navigate to the "Backups and DR" product in GCP.  Add the new VM's disk to the appropriate backup plan to enable backups.
+
 ## Test the VM
 
 In your browser, navigate to `https://<new vm external IP>` and/or the new DNS name created for the VM.  We just want to make sure that SSL is working, so you can ignore any "unsafe" warnings from the certificate not matching the name used.  If all is working properly, you should see the CKAN site.
